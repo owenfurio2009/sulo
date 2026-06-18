@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SULO Learning Competency Unpacker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .step { display: none; }
+        .active { display: block; }
+        .progress-bar { height: 4px; background: #334155; border-radius: 2px; }
+        .progress-fill { height: 4px; background: #fbbf24; border-radius: 2px; transition: width 0.3s; }
+        .app-header { background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%); border-bottom: 4px solid #fbbf24; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-2xl mx-auto">
+        <header class="app-header mb-8 p-6 rounded-2xl shadow-lg text-white">
+            <h1 class="text-3xl font-extrabold text-yellow-400">SULO Learning Competency Unpacker</h1>
+            <p class="text-slate-300 mt-1">Simplify your curriculum preparation.</p>
+            <div class="progress-bar mt-6"><div id="progress" class="progress-fill" style="width: 20%;"></div></div>
+        </header>
+
+        <main class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+            <!-- Step 0 -->
+            <div id="step-0" class="step active">
+                <h2 class="text-xl font-semibold mb-4 text-slate-800">Basic Information</h2>
+                <label class="block text-sm text-slate-600 mb-1">Grade Level</label>
+                <select id="gradeSelect" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-4 focus:ring-2 focus:ring-yellow-500 outline-none">
+                    <option value="">Select Grade Level</option>
+                    <option value="Kinder">Kinder</option>
+                    <option value="Grade 1">Grade 1</option><option value="Grade 2">Grade 2</option><option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option><option value="Grade 5">Grade 5</option><option value="Grade 6">Grade 6</option>
+                    <option value="Grade 7">Grade 7</option><option value="Grade 8">Grade 8</option><option value="Grade 9">Grade 9</option>
+                    <option value="Grade 10">Grade 10</option><option value="Grade 11">Grade 11</option><option value="Grade 12">Grade 12</option>
+                </select>
+                
+                <label class="block text-sm text-slate-600 mb-1">Subject</label>
+                <select id="subjectSelect" onchange="checkSubject()" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-2 focus:ring-2 focus:ring-yellow-500 outline-none">
+                    <option value="">Select Subject</option>
+                    <option value="English">English</option>
+                    <option value="Math">Math</option>
+                    <option value="Science">Science</option>
+                    <option value="Filipino">Filipino</option>
+                    <option value="Araling Panlipunan">Araling Panlipunan</option>
+                    <option value="MAPEH">MAPEH</option>
+                    <option value="ESP">ESP</option>
+                    <option value="TLE">TLE</option>
+                    <option value="Other">Other (Specify)</option>
+                </select>
+                <input type="text" id="otherSubjectInput" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-6 hidden" placeholder="Enter custom subject name...">
+                
+                <button onclick="navigate(1, 40)" class="w-full bg-black text-yellow-400 p-3 rounded-xl font-semibold hover:bg-slate-800">Continue</button>
+            </div>
+
+            <!-- Steps 1-4 -->
+            <div id="step-1" class="step">
+                <h2 class="text-xl font-semibold mb-4">Competency Details</h2>
+                <input type="text" id="csInput" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-3" placeholder="Content Standard...">
+                <input type="text" id="psInput" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-3" placeholder="Performance Standard...">
+                <input type="text" id="codeInput" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-3" placeholder="Competency Code...">
+                <textarea id="lcInput" class="w-full h-24 p-3 bg-slate-50 border border-slate-300 rounded-xl mb-6" placeholder="Learning Competency..."></textarea>
+                <div class="flex gap-2">
+                    <button onclick="navigate(0, 20)" class="w-1/3 p-3 bg-slate-200 rounded-xl font-semibold">Back</button>
+                    <button onclick="navigate(2, 60)" class="w-2/3 p-3 bg-black text-yellow-400 rounded-xl font-semibold">Next</button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step">
+                <h2 class="text-xl font-semibold mb-4">Sessions & Topics</h2>
+                <input type="number" id="sessions" value="3" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl mb-4">
+                <div class="flex gap-2 mb-4">
+                    <button id="topicBtn" onclick="suggestTopics()" class="flex-grow p-3 bg-yellow-400 text-black rounded-xl font-bold border border-black">✨ Regenerate Unlocked</button>
+                    <button onclick="toggleAll('tcheck-', 'topics')" class="p-3 bg-slate-800 text-white rounded-xl font-semibold">Select All</button>
+                </div>
+                <div id="topicSelection" class="space-y-2 mb-6"></div>
+                <div class="flex gap-2">
+                    <button onclick="navigate(1, 40)" class="w-1/3 p-3 bg-slate-200 rounded-xl font-semibold">Back</button>
+                    <button onclick="navigate(3, 80)" class="w-2/3 p-3 bg-black text-yellow-400 rounded-xl font-semibold">Next</button>
+                </div>
+            </div>
+
+            <div id="step-3" class="step">
+                <h2 class="text-xl font-semibold mb-4">Objectives</h2>
+                <div class="flex gap-2 mb-2">
+                    <select id="blooms" class="flex-grow p-3 bg-slate-50 border border-slate-300 rounded-xl">
+                        <option>Remembering</option><option>Understanding</option><option>Applying</option>
+                        <option>Analyzing</option><option>Evaluating</option><option>Creating</option>
+                    </select>
+                    <button onclick="aiSuggestBloom()" id="aiBloomBtn" class="bg-black text-yellow-400 px-4 rounded-xl font-medium text-sm whitespace-nowrap">✨ Let AI Decide</button>
+                </div>
+                <div id="aiBloomFeedback" class="text-xs text-slate-700 bg-slate-100 p-3 rounded-lg mb-4 hidden italic"></div>
+                
+                <div class="flex gap-2 mb-4">
+                    <button id="objBtn" onclick="generateObjectives()" class="flex-grow p-3 bg-yellow-400 text-black rounded-xl font-bold border border-black">✨ Regenerate Unlocked</button>
+                    <button onclick="toggleAll('check-', 'objectives')" class="p-3 bg-slate-800 text-white rounded-xl font-semibold">Select All</button>
+                </div>
+                
+                <div id="objectiveList" class="space-y-3 mb-6 hidden"></div>
+                
+                <div class="flex gap-2">
+                    <button onclick="navigate(2, 60)" class="w-1/3 p-3 bg-slate-200 rounded-xl font-semibold">Back</button>
+                    <button onclick="finalizeAndPreview()" class="w-2/3 p-3 bg-black text-yellow-400 rounded-xl font-bold">Preview Final Summary</button>
+                </div>
+            </div>
+
+            <div id="step-4" class="step">
+                <h2 class="text-xl font-semibold mb-4">Final Preview</h2>
+                <div id="finalOutput" class="bg-white p-4 rounded-xl border border-slate-300 mb-6 text-sm"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="navigate(3, 80)" class="p-3 bg-slate-200 rounded-xl font-semibold">Back</button>
+                    <button onclick="resetApp()" class="p-3 bg-yellow-400 text-black rounded-xl font-bold border border-black">Home / New Unpack</button>
+                    <button onclick="exportToWord()" class="col-span-2 p-3 bg-black text-yellow-400 rounded-xl font-bold">Download (.doc)</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function checkSubject() {
+            const val = document.getElementById('subjectSelect').value;
+            const input = document.getElementById('otherSubjectInput');
+            val === 'Other' ? input.classList.remove('hidden') : input.classList.add('hidden');
+        }
+        let sessionData = [];
+        function navigate(n, progress) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + n).classList.add('active');
+            document.getElementById('progress').style.width = progress + '%';
+        }
+        function resetApp() { location.reload(); }
+        
+        function toggleAll(prefix, context) {
+            const num = document.getElementById('sessions').value;
+            const firstBox = document.getElementById(prefix + '0');
+            const shouldCheck = firstBox ? !firstBox.checked : true;
+            for(let i=0; i<num; i++) {
+                const el = document.getElementById(prefix + i);
+                if(el) el.checked = shouldCheck;
+            }
+        }
+
+        async function callAI(prompt, btnId) {
+            const btn = document.getElementById(btnId);
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`, {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await res.json();
+                btn.innerText = originalText;
+                return data.candidates[0].content.parts[0].text;
+            } catch (err) { btn.innerText = originalText; return ""; }
+        }
+        async function aiSuggestBloom() {
+            const res = await callAI(`Analyze the competency: "${document.getElementById('lcInput').value}". 
+            Return a JSON object: {"level": "Remembering/Understanding/Applying/Analyzing/Evaluating/Creating", "reason": "Brief one sentence pedagogical reasoning"}. 
+            Only output the JSON.`, 'aiBloomBtn');
+            try {
+                const json = JSON.parse(res.match(/\{.*\}/s)[0]);
+                const dropdown = document.getElementById('blooms');
+                for(let i=0; i<dropdown.options.length; i++) {
+                    if(dropdown.options[i].text === json.level) { dropdown.selectedIndex = i; break; }
+                }
+                const feedback = document.getElementById('aiBloomFeedback');
+                feedback.classList.remove('hidden');
+                feedback.innerHTML = `<strong>AI Strategy:</strong> ${json.level} chosen because ${json.reason}`;
+            } catch(e) { console.error(e); }
+        }
+        async function suggestTopics() {
+            const num = document.getElementById('sessions').value;
+            const cs = document.getElementById('csInput').value;
+            const ps = document.getElementById('psInput').value;
+            const lc = document.getElementById('lcInput').value;
+            let current = [];
+            for(let i=0; i<num; i++) {
+                current.push({
+                    topic: document.getElementById(`topic-${i}`)?.value || "",
+                    locked: document.getElementById(`tcheck-${i}`)?.checked || false
+                });
+            }
+            const prompt = `Based on these curriculum details:
+            Content Standard: ${cs}
+            Performance Standard: ${ps}
+            Learning Competency: ${lc}
+            Current Topics List: ${JSON.stringify(current)}
+            Generate new topics ONLY for those not locked. Use plain English, no symbols or special characters. Output a JSON array of strings: ["Topic1", "Topic2"...]`;
+            
+            const res = await callAI(prompt, 'topicBtn');
+            const newTopics = JSON.parse(res.match(/\[.*\]/s)[0]);
+            const container = document.getElementById('topicSelection');
+            container.innerHTML = '';
+            current.forEach((t, i) => {
+                const val = t.locked ? t.topic : newTopics[i];
+                container.innerHTML += `
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="tcheck-${i}" ${t.locked ? 'checked' : ''}>
+                        <input type="text" id="topic-${i}" value="${val}" class="w-full p-2 bg-white border border-slate-300 rounded-lg">
+                    </div>`;
+            });
+        }
+        async function generateObjectives() {
+            const num = document.getElementById('sessions').value;
+            const level = document.getElementById('blooms').value;
+            const lc = document.getElementById('lcInput').value;
+            const cs = document.getElementById('csInput').value;
+            const ps = document.getElementById('psInput').value;
+            let currentTopics = [];
+            for(let i=0; i<num; i++) {
+                currentTopics.push({
+                    topic: document.getElementById('topic-'+i).value,
+                    locked: document.getElementById(`check-${i}`)?.checked || false,
+                    obj1: document.getElementById(`obj1-'+i`)?.value || "",
+                    obj2: document.getElementById(`obj2-'+i`)?.value || ""
+                });
+            }
+            const prompt = `Given these standards:
+            Content: ${cs}
+            Performance: ${ps}
+            Competency: ${lc}
+            Generate learning objectives for these topics: ${JSON.stringify(currentTopics)}
+            Focus ONLY on the topics that are not locked. 
+            Objective 1 should be at the Bloom level of ${level}. 
+            Objective 2 should be a foundational objective below that level. 
+            Use simple English, no special characters or symbols.
+            Return a JSON array: [{"topic": "...", "obj1": "...", "obj2": "..."}]`;
+            
+            const res = await callAI(prompt, 'objBtn');
+            const newObjs = JSON.parse(res.match(/\[.*\]/s)[0]);
+            sessionData = currentTopics.map((t, i) => t.locked ? t : newObjs[i]);
+            renderObjectives();
+        }
+        function renderObjectives() {
+            const listEl = document.getElementById('objectiveList');
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = '';
+            sessionData.forEach((s, i) => {
+                listEl.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl border border-slate-300">
+                        <label class="flex items-center gap-2 mb-2 font-bold text-black">
+                            <input type="checkbox" id="check-${i}" ${s.locked ? 'checked' : ''}> ${s.topic}
+                        </label>
+                        <input type="text" id="obj1-${i}" value="${s.obj1}" class="w-full p-2 border rounded-lg mb-1 text-sm">
+                        <input type="text" id="obj2-${i}" value="${s.obj2}" class="w-full p-2 border rounded-lg text-sm">
+                    </div>`;
+            });
+        }
+        function finalizeAndPreview() {
+            sessionData = sessionData.map((s, i) => ({
+                topic: document.getElementById('topic-'+i).value,
+                obj1: document.getElementById('obj1-'+i).value,
+                obj2: document.getElementById('obj2-'+i).value
+            }));
+            const lc = document.getElementById('lcInput').value;
+            const cs = document.getElementById('csInput').value;
+            const ps = document.getElementById('psInput').value;
+            const code = document.getElementById('codeInput').value;
+            let html = `<div style="font-family: serif; font-size: 11pt;">
+                <h3 style="font-weight:bold; border-bottom:1px solid #000; margin-bottom: 10px;">Unpacked Competency Summary</h3>
+                <table border="1" style="width:100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr style="background:#eee;"><th>Content Standard</th><th>Performance Standard</th><th>Learning Competency</th><th>Code</th></tr>
+                    <tr><td>${cs}</td><td>${ps}</td><td>${lc}</td><td>${code}</td></tr>
+                </table>
+                <h4 style="font-weight:bold;">Learning Objectives</h4>
+                <table border="1" style="width:100%; border-collapse: collapse;">
+                    <tr style="background:#eee;"><th>Topics</th><th>Scaffolded Objectives</th><th>Session</th></tr>`;
+            sessionData.forEach((s, i) => { html += `<tr><td>${s.topic}</td><td>1. ${s.obj1}<br>2. ${s.obj2}</td><td>Session ${i+1}</td></tr>`; });
+            html += `</table></div>`;
+            document.getElementById('finalOutput').innerHTML = html;
+            navigate(4, 100);
+        }
+        function exportToWord() {
+            const content = document.getElementById('finalOutput').innerHTML;
+            const blob = new Blob(['<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><style>body { font-family: serif; font-size: 11pt; }</style></head><body>' + content + '</body></html>'], {type: 'application/msword'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'SULO_Unpacked_Competency.doc';
+            a.click();
+        }
+    </script>
+</body>
+</html>
